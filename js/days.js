@@ -1,0 +1,456 @@
+/* ==========================================================
+   CONTENIDO DE LOS 31 DÍAS
+   ----------------------------------------------------------
+   Cada día puede tener:
+     icono, titulo, texto (lista de párrafos), foto, pie (texto bajo la foto),
+     video, lista (viñetas), vale {titulo, detalle}, cancion {titulo, url},
+     juego {tipo, ...}, importante (true = puerta dorada), efecto ("fuegos"),
+     personalizar ("nota para ti": el script revisar.js la lista)
+
+   En los textos puedes usar {ella} y {yo}.
+
+   Tipos de juego:
+     rasca       -> tarjeta de rascar         { oculto }
+     memory      -> parejas de memoria        { parejas: [emojis] }
+     quiz        -> preguntas                 { preguntas: [{q, opciones, correcta, mal}] }
+     code        -> adivinanza / clave        { pregunta, respuestas: [...], pista }
+     letras      -> ordenar letras            { palabra, pista }
+     slide       -> rompecabezas deslizante   { n: 3, foto }
+     corazones   -> atrapar corazones         { meta, tiempo }
+     simon       -> repetir la secuencia      { largo }
+   ========================================================== */
+window.DAYS = {
+
+1: {
+  icono: "🎄",
+  titulo: "Y así empieza todo",
+  foto: "foto-01.jpg",
+  pie: "Nuestra primera foto juntos",
+  texto: [
+    "Hola amorcito mío, te lo prometí y aquí está. Esto es algo que te hago con mucho amor y demasiada paciencia y cariño, bienvenida al día uno amor de mi vida.",
+    "¿A qué te recuerda este primer día, amor? Como si no nos hubiéramos conocido un primero de enero... Recuerdo el día uno que te conocí como si fuera ayer y no sabes ni te imaginas cómo me lleno de sentimiento cuando estamos juntos y recordamos ese día, cuando recordamos cómo se sintió todo desde ese mágico primero de enero hasta hoy primero de diciembre, donde con el favor de Dios ya llevamos seis meses de novios y once meses exactos de conocernos.",
+    "Te amo con mi vida, Mary Carmen, y estoy seguro de que nadie te amará como yo, y sé que lo tienes claro desde el día uno. ¡Bienvenidaaaa al mejor calendario, amor, porque te lo hace tu novio!"
+  ],
+  juego: {
+    tipo: "rasca",
+    oculto: "31 días de sorpresas, solo para ti",
+    texto: "Rasca la tarjeta plateada para descubrir tu primera sorpresa"
+  }
+},
+
+2: {
+  icono: "💌",
+  titulo: "Razón #1",
+  foto: "foto-02.jpg",
+  pie: "Nosotros ❤️",
+  texto: [
+    "Hoy empiezo a contarte, de a poquito, por qué te quiero tanto. Voy a numerar las razones, aunque ya te advierto que me van a faltar días en el calendario.",
+    "Razón #1: contigo hasta lo más simple se siente especial. Un café, un paseo, un mensaje de buenos días… todo mejora cuando estás en medio.",
+    "Esta foto es de las que me hacen sonreír sin darme cuenta."
+  ],
+  personalizar: "Cambia la foto 02 y, si quieres, agrega un recuerdo concreto a la razón #1"
+},
+
+3: {
+  icono: "🧠",
+  titulo: "Memoria de enamorados",
+  texto: [
+    "¡Qué buena memoria tienes! Menos mal, porque quiero que recuerdes todo lo bonito que ya vivimos y todo lo que todavía nos falta por vivir.",
+    "Razón #2: tu risa. Es mi sonido favorito del mundo y ninguna playlist le gana."
+  ],
+  juego: { tipo: "memory", parejas: ["❤️", "🎅", "⛄", "🎁", "🔔", "⭐", "🦌", "🍪"], texto: "Encuentra las 8 parejas de la Navidad" }
+},
+
+4: {
+  icono: "☕",
+  titulo: "Hoy no hay reto, hay premio",
+  texto: [
+    "Hoy no hay juego ni acertijo. Hoy hay un detalle sencillo, de esos que me encanta darte."
+  ],
+  vale: {
+    titulo: "Vale por un café o chocolate caliente",
+    detalle: "Preparado por mí, con todo el cariño del mundo. Canjéalo cuando quieras: solo di «{yo}, cobro mi café»."
+  }
+},
+
+5: {
+  icono: "🌟",
+  titulo: "Razón #3",
+  texto: [
+    "Razón #3: la forma en que enfrentas las cosas. Admiro tu fuerza, tu perseverancia y esa manera tuya de levantarte aunque el día haya sido pesado.",
+    "Me inspiras más de lo que crees, y quiero que lo sepas hoy."
+  ]
+},
+
+6: {
+  icono: "❤️",
+  titulo: "Atrapa corazones",
+  texto: [
+    "Mira nada más qué buenos reflejos. Y eso que los corazones que tengo guardados para ti no se acaban nunca.",
+    "Razón #4: cómo me escuchas. Contigo puedo hablar de todo, hasta de las tonterías más grandes, y siempre me haces sentir que importa."
+  ],
+  juego: { tipo: "corazones", meta: 12, tiempo: 25, texto: "Toca 12 corazones antes de que se acabe el tiempo", pista: "¡Tócalos rápido, que suben volando!" }
+},
+
+7: {
+  icono: "📸",
+  titulo: "Un momento nuestro",
+  foto: "foto-07.jpg",
+  pie: "Uno de mis recuerdos favoritos",
+  texto: [
+    "Si pudiera volver a cualquier momento contigo, no sabría cuál elegir, porque todos me gustan. Pero este lo guardo con un cariño muy especial.",
+    "Gracias por cada momento así, simple y bonito."
+  ],
+  personalizar: "Escribe por qué esta foto es especial para ustedes (fecha, lugar, qué pasó)"
+},
+
+8: {
+  icono: "🤗",
+  titulo: "Ordena las letras",
+  texto: [
+    "Eso es justo lo que quiero darte hoy: abrazos largos, de esos que arreglan el día.",
+    "Razón #5: tus abrazos. En ellos me siento en el lugar correcto."
+  ],
+  juego: { tipo: "letras", palabra: "ABRAZOS", texto: "Ordena las letras para descubrir qué te quiero dar hoy", pista: "Es lo que más quiero darte (y que me des) ahorita." }
+},
+
+9: {
+  icono: "🙏",
+  titulo: "Gracias",
+  foto: "foto-09.jpg",
+  pie: "Gracias por estar",
+  texto: [
+    "Hoy no quiero pedirte nada, solo darte las gracias.",
+    "Gracias por tu paciencia en mis días de estrés, por tus mensajes en el momento justo y por quedarte incluso cuando no soy la mejor versión de mí.",
+    "Contigo aprendí que querer también es cuidar. Y tú me cuidas muy bonito."
+  ]
+},
+
+10: {
+  icono: "🎬",
+  titulo: "Noche de cine",
+  texto: [
+    "Esta semana ya merece un descanso. Así que hoy te dejo algo para que lo uses cuando quieras."
+  ],
+  vale: {
+    titulo: "Vale por una noche de películas",
+    detalle: "Con cobija, palomitas y tú eliges la película. Sin quejas… bueno, con pocas quejas 😅."
+  }
+},
+
+11: {
+  icono: "🤔",
+  titulo: "¿Cuánto me conoces?",
+  texto: [
+    "Pasaste el examen con honores. No era difícil, pero igual quería ver si sabías las respuestas importantes.",
+    "Spoiler: en todas las preguntas la respuesta correcta eras tú."
+  ],
+  juego: {
+    tipo: "quiz",
+    texto: "Responde bien las tres preguntas para abrir la puerta",
+    pista: "Piensa en quién es la persona que más quiero.",
+    preguntas: [
+      { q: "¿Quién es la persona más linda del universo?", opciones: ["El algoritmo de TikTok", "Tú", "Mi almohada", "El repartidor"], correcta: 1, mal: "Esa no… piensa en alguien con ojos bonitos 😏" },
+      { q: "¿A quién quiero ver apenas despierto?", opciones: ["Al despertador", "Al café", "A ti", "Al grupo de WhatsApp"], correcta: 2, mal: "Casi, pero el café viene de segundo 😌" },
+      { q: "¿Cuánto te quiero?", opciones: ["Poquito", "Normal", "Más que a la comida (y eso es mucho)", "No sé"], correcta: 2, mal: "Uy, esa me ofende. Intenta otra vez 🙈" }
+    ]
+  },
+  personalizar: "Cambia las preguntas por cosas que solo ustedes dos saben (lugar donde se conocieron, comida favorita, etc.)"
+},
+
+12: {
+  icono: "🌙",
+  titulo: "Razón #6",
+  foto: "foto-12.jpg",
+  pie: "Mi lugar tranquilo",
+  texto: [
+    "Razón #6: contigo todo es más tranquilo. Eres mi lugar seguro, la persona con la que el ruido del mundo baja de volumen.",
+    "Después de un día largo, saber que existes ya es un descanso."
+  ]
+},
+
+13: {
+  icono: "🧩",
+  titulo: "Armando nuestra historia",
+  importante: true,
+  foto: "foto-13.jpg",
+  pie: "Pedacito a pedacito",
+  texto: [
+    "Si llegaste hasta acá es porque eres perseverante, y eso también me encanta de ti.",
+    "Esta foto es de mis favoritas. Quise que la armaras tú, pieza por pieza, porque así me gusta imaginar nuestra historia: pedacito a pedacito, con paciencia y con cariño, hasta formar algo muy bonito.",
+    "Gracias por ser parte de mi mundo, {ella}. Cada día contigo cuenta."
+  ],
+  juego: { tipo: "slide", n: 3, foto: "foto-13.jpg", texto: "Desliza las piezas hasta armar la foto" },
+  personalizar: "Pon una foto clara de ustedes como foto-13.jpg (con cara y bien iluminada para el rompecabezas)"
+},
+
+14: {
+  icono: "🔮",
+  titulo: "Lo que sueño contigo",
+  foto: "foto-14.jpg",
+  pie: "Hacia dónde vamos",
+  texto: [
+    "A veces me quedo pensando en el futuro, y siempre aparece usted en la película. Estas son algunas de las cosas que sueño:"
+  ],
+  lista: [
+    "Viajar juntos y perdernos en lugares nuevos",
+    "Cocinar algo, que nos quede horrible y reírnos igual",
+    "Tener tardes de domingo sin afán",
+    "Seguir creciendo uno al lado del otro"
+  ],
+  personalizar: "Cambia la lista por sueños concretos de ustedes (un viaje, un lugar, una meta)"
+},
+
+15: {
+  icono: "🍽️",
+  titulo: "Una cita para ti",
+  texto: [
+    "Ya vamos por la mitad del calendario y te quiero invitar a algo especial.",
+    "Y como toda cita necesita su música, abajo te dejo una canción que me recuerda a ti."
+  ],
+  vale: {
+    titulo: "Vale por una cena especial",
+    detalle: "El lugar lo elijo yo, la sorpresa también. Tú solo pon la sonrisa y las ganas."
+  },
+  cancion: { titulo: "Escribe aquí el nombre de la canción", url: "" },
+  personalizar: "Pon el nombre de una canción de ustedes y un link (YouTube/Spotify) en cancion.url. Si dejas url vacío, no se muestra"
+},
+
+16: {
+  icono: "🎵",
+  titulo: "Simón dice",
+  texto: [
+    "¡Qué buen oído y qué buena memoria! Ya sabía yo que eras de las que no se dejan ganar.",
+    "Razón #7: cómo conviertes cualquier plan, hasta el más simple, en el mejor plan."
+  ],
+  juego: { tipo: "simon", largo: 5, texto: "Mira la secuencia de luces y repítela en el mismo orden", pista: "Concéntrate en el orden, no en la velocidad." }
+},
+
+17: {
+  icono: "🫶",
+  titulo: "Las cosas pequeñas",
+  texto: [
+    "Dicen que el amor está en los detalles. Estas son algunas de las cosas pequeñas que más me gustan de ti:"
+  ],
+  lista: [
+    "Cómo dices mi nombre",
+    "Que me cuentes tu día con todos los detalles",
+    "Tus mensajes cuando menos los espero",
+    "Esa forma tuya de hacerme reír aunque esté de mal humor",
+    "Que me hagas sentir que no tengo que aparentar nada"
+  ],
+  personalizar: "Cambia o agrega detalles reales de ella (frases que dice, manías lindas, costumbres)"
+},
+
+18: {
+  icono: "🗝️",
+  titulo: "La llave del corazón",
+  importante: true,
+  texto: [
+    "Ya casi llegamos a la parte más linda del mes, y esta puerta necesitaba una llave especial.",
+    "Lo que acabas de adivinar es justo lo que siento por ti, y cada día crece un poquito más.",
+    "Gracias por hacerme sentir así, {ella}."
+  ],
+  juego: {
+    tipo: "code",
+    pregunta: "Cuanto más doy, más tengo. No me puedes ver, pero sí sentir. Me puedes regalar, pero nunca perder. ¿Qué soy?",
+    respuestas: ["amor", "el amor", "cariño", "te amo", "te quiero"],
+    pista: "Empieza con A y es lo que siento por ti.",
+    texto: "Resuelve el acertijo para abrir la puerta"
+  },
+  personalizar: "Puedes cambiar el acertijo por una fecha o dato de ustedes (ej: respuestas: [\"1402\", \"14/02\"])"
+},
+
+19: {
+  icono: "📷",
+  titulo: "Mi favorita",
+  foto: "foto-19.jpg",
+  pie: "Mi foto favorita de ti",
+  texto: [
+    "Tengo muchas fotos tuyas, pero esta es la que más me gusta. Sales tal cual eres: hermosa sin esfuerzo.",
+    "Solo quería que lo supieras."
+  ],
+  personalizar: "Pon la foto favorita de ella como foto-19.jpg"
+},
+
+20: {
+  icono: "💆",
+  titulo: "Un descanso para ti",
+  texto: [
+    "Se nota que estas semanas han sido de mucho movimiento. Mereces parar, respirar y consentirte un rato."
+  ],
+  vale: {
+    titulo: "Vale por un masaje de 20 minutos",
+    detalle: "Sin relojes ni excusas. Tú solo relájate y yo me encargo de lo demás."
+  }
+},
+
+21: {
+  icono: "🎅",
+  titulo: "Memoria navideña",
+  texto: [
+    "La Navidad ya está a la vuelta de la esquina y me da una alegría enorme pasarla contigo en mi corazón.",
+    "Razón #8: tu forma de hacerme sentir que soy suficiente. Contigo no tengo que fingir nada."
+  ],
+  juego: { tipo: "memory", parejas: ["🎄", "🎅", "🤶", "⛄", "🎁", "🔔", "🦌", "🍪"], texto: "Esta vez con más Navidad. ¡Encuentra las parejas!" }
+},
+
+22: {
+  icono: "🌠",
+  titulo: "Mi deseo de Navidad",
+  foto: "foto-22.jpg",
+  pie: "Mi mejor deseo",
+  texto: [
+    "Si pudiera pedirle algo a la Navidad, no pediría cosas. Pediría tiempo contigo, risas, abrazos y muchas más aventuras juntos.",
+    "Ya tengo lo más importante: a ti. Lo demás es un extra."
+  ]
+},
+
+23: {
+  icono: "🔤",
+  titulo: "Ordena las letras (otra vez)",
+  texto: [
+    "Una palabra corta que dice mucho. Es lo que quiero hacer siempre: planes, risas, silencios… todo.",
+    "Mañana es Nochebuena y quiero llegar a ella con el corazón lleno de ti."
+  ],
+  juego: { tipo: "letras", palabra: "CONTIGO", texto: "Ordena las letras para descubrir la palabra", pista: "Es con quién quiero estar siempre." }
+},
+
+24: {
+  icono: "🕯️",
+  titulo: "Nochebuena",
+  importante: true,
+  foto: "foto-24.jpg",
+  pie: "Nuestra Nochebuena",
+  texto: [
+    "Hoy es Nochebuena, y quiero que sepas que lo mejor que me pasó este año fuiste tú.",
+    "Armaste esta foto pieza por pieza, y así es como me gusta pensar nuestro tiempo: cada momento es una pieza que encaja.",
+    "Ojalá esta noche estés rodeada de gente que te quiere, que te cuide y te haga reír. Y aunque estemos en lugares distintos, sabes que estoy contigo.",
+    "Feliz Nochebuena, {ella}. Te quiero muchísimo."
+  ],
+  juego: { tipo: "slide", n: 3, foto: "foto-24.jpg", texto: "Arma la foto de Nochebuena" },
+  efecto: "confeti",
+  personalizar: "Pon una foto especial de ustedes como foto-24.jpg"
+},
+
+25: {
+  icono: "🎁",
+  titulo: "¡Feliz Navidad!",
+  importante: true,
+  foto: "foto-25.jpg",
+  pie: "Feliz Navidad ❤️",
+  texto: [
+    "Hoy es el día grande y quiero que lo sientas. Que sientas lo mucho que te quiero, lo agradecido que estoy por ti y lo feliz que me haces.",
+    "No hay regalo que se compare con tenerte en mi vida, pero igual quiero que tengas algo mío en este día tan especial.",
+    "Feliz Navidad, {ella}. Gracias por llenar este año de cosas bonitas."
+  ],
+  juego: {
+    tipo: "code",
+    pregunta: "Completa la frase para abrir tu regalo de Navidad: «Feliz Navidad, mi ____»",
+    respuestas: ["amor", "vida", "cielo", "reina", "princesa", "bebe", "corazon", "mi amor", "mi vida"],
+    pista: "Así te digo muchas veces. Empieza con A.",
+    texto: "Una frase para abrir tu regalo"
+  },
+  vale: {
+    titulo: "Vale por un regalo sorpresa de Navidad",
+    detalle: "Te lo entrego en persona o ya viene en camino. Escribe aquí de qué se trata si quieres que lo sepa de una vez."
+  },
+  efecto: "confeti",
+  personalizar: "Cambia el vale por tu regalo real (o por una promesa concreta). Pon foto-25.jpg"
+},
+
+26: {
+  icono: "💘",
+  titulo: "Corazones, versión difícil",
+  texto: [
+    "Pasaste la versión fácil. Ahora una más difícil, porque sé que puedes.",
+    "Y recuerda: la cantidad de corazones que tengo para ti es infinita."
+  ],
+  juego: { tipo: "corazones", meta: 18, tiempo: 25, texto: "Esta vez, 18 corazones", pista: "Concéntrate y toca con ambos dedos si hace falta." }
+},
+
+27: {
+  icono: "🎯",
+  titulo: "Nivel experto",
+  texto: [
+    "Bueno, eso último ya fue de nivel experto. Pero es que mereces lo mejor.",
+    "Te quiero mucho, y cada día más."
+  ],
+  juego: {
+    tipo: "quiz",
+    texto: "Tres preguntas más para cerrar el año",
+    pista: "Las respuestas están en lo que siento por ti.",
+    preguntas: [
+      { q: "Mi plan perfecto contigo sería…", opciones: ["Hacer fila en el banco", "Pizza, película y cobija", "Limpiar la casa", "Estudiar toda la noche"], correcta: 1, mal: "Ni de fundas, ese no es el plan 😂" },
+      { q: "¿Qué es lo que más me gusta de ti?", opciones: ["Tu sonrisa", "Tu forma de ser", "Tus abrazos", "Todo lo anterior y más"], correcta: 3, mal: "Está bien, pero hay una opción más completa 😉" },
+      { q: "¿Quién tiene más suerte en esta relación?", opciones: ["Tú", "Yo", "El Wi-Fi", "Los dos, pero yo más"], correcta: 1, mal: "No, yo soy el afortunado, y lo sabes 😌" }
+    ]
+  },
+  personalizar: "Cambia las preguntas por cosas reales de ustedes"
+},
+
+28: {
+  icono: "🎞️",
+  titulo: "Un recuerdo en movimiento",
+  foto: "foto-28.jpg",
+  video: "video-28.mp4",
+  pie: "Nosotros, en movimiento",
+  texto: [
+    "Hay momentos que las fotos no alcanzan a capturar. Por eso quise guardar este.",
+    "Cada vez que lo veo me acuerdo de lo afortunado que soy."
+  ],
+  personalizar: "Pon video-28.mp4 en la carpeta fotos/ (opcional; si no existe, no se muestra) y/o foto-28.jpg"
+},
+
+29: {
+  icono: "📖",
+  titulo: "Este año contigo",
+  foto: "foto-29.jpg",
+  pie: "Un año lleno de cosas bonitas",
+  texto: [
+    "El año ya se está acabando y quiero mirar atrás un momento. Tuvimos días buenos, días difíciles y días en los que solo había que abrazarse y seguir.",
+    "Lo que me llevo de todo esto es que contigo, hasta lo difícil es más fácil de llevar.",
+    "Gracias por cada risa, cada conversación y cada momento. Ojalá el próximo año sea todavía mejor para los dos."
+  ],
+  personalizar: "Agrega un recuerdo concreto del año (algo que vivieron o superaron juntos)"
+},
+
+30: {
+  icono: "🌌",
+  titulo: "Ya casi llegamos",
+  texto: [
+    "Mañana se abre la última puerta del calendario. No quiero pensar mucho en eso porque me da nostalgia, pero también me emociona.",
+    "Hoy te dejo algo para que lo uses cuando quieras."
+  ],
+  vale: {
+    titulo: "Vale por un día completo juntos",
+    detalle: "Sin planes, sin afán, sin pantallas de por medio. Solo tú y yo."
+  },
+  juego: { tipo: "rasca", oculto: "🌟 Mañana: la última sorpresa", texto: "Rasca la tarjeta y descubre qué viene mañana" }
+},
+
+31: {
+  icono: "🎆",
+  titulo: "La última puerta",
+  importante: true,
+  foto: "foto-31.jpg",
+  pie: "Hasta el último día del año, contigo",
+  efecto: "fuegos",
+  texto: [
+    "Llegamos al final del calendario, {ella}. Treinta y un días de mensajes, juegos, recuerdos y sorpresas, todos hechos para decirte lo mucho que significas para mí.",
+    "Este año me enseñó que lo más bonito no está en lo grande, sino en lo cotidiano: un mensaje, una llamada, una risa compartida. Y tú llenas todo eso de color.",
+    "Gracias por cada día, por cada abrazo y por quedarte a mi lado. Gracias por ser mi mejor decisión.",
+    "Para el año que viene te prometo seguir cuidándote, escucharte, apoyarte en lo que quieras lograr y hacerte reír todo lo que pueda. Y ojalá que también sigamos creando recuerdos bonitos juntos.",
+    "Feliz Año Nuevo, mi vida. Te quiero muchísimo."
+  ],
+  juego: {
+    tipo: "code",
+    pregunta: "Para abrir la última puerta, escribe lo que más me gusta decirte.",
+    respuestas: ["te quiero", "te amo", "te adoro", "te quiero mucho", "te amo mucho"],
+    pista: "Son dos palabras y las digo muchas veces.",
+    texto: "Una última clave para cerrar el calendario"
+  },
+  personalizar: "Esta es la carta final: cámbiala a tu estilo, agrega recuerdos reales y una promesa tuya. Pon foto-31.jpg"
+}
+
+};
