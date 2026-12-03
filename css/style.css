@@ -192,3 +192,50 @@ button{font-family:inherit}
   #puertas{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:16px}
   .p-num{width:48px;height:48px;font-size:1.3rem}
 }
+
+/* ---------- Audio en la carta ---------- */
+.audio-caja{margin:16px 0 8px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#fff,#ffeef0);border:1.5px solid rgba(197,59,75,.35);text-align:center}
+.audio-etq{font-family:'Dancing Script',cursive;font-size:1.5rem;margin-bottom:8px}
+.audio-caja audio{width:100%}
+.carta-video{display:block;margin:0 auto 16px}
+
+/* ---------- Juego: completar frase ---------- */
+.comp{text-align:center}
+.comp-pregunta{font-family:'Dancing Script',cursive;font-size:1.6rem;color:var(--rojo);margin-bottom:4px}
+.comp-frase{font-size:1.25rem;line-height:2.5;font-weight:700}
+.comp-hueco{
+  display:inline-block;min-width:96px;height:38px;vertical-align:middle;margin:0 4px;padding:0 10px;
+  border:0;border-bottom:3px dashed var(--rojo);border-radius:8px 8px 0 0;background:rgba(197,59,75,.08);
+  font:inherit;font-weight:800;color:var(--rojo);cursor:pointer;
+}
+.comp-hueco.lleno{border-bottom-style:solid;background:#fff}
+.comp-hueco.ok{color:var(--verde);border-bottom-color:var(--verde)}
+.comp-hueco.mal{color:#b00020;border-bottom-color:#b00020;animation:sacude .45s}
+.comp-msg{min-height:1.7em;margin:6px 0;font-weight:800}
+.comp-msg.bien{color:var(--verde)}
+.comp-msg.mal{color:#b00020}
+.comp-banco{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.comp-chip{
+  border:2px solid var(--tinta);background:#fff;color:var(--tinta);font:inherit;font-weight:800;
+  padding:10px 18px;border-radius:999px;cursor:pointer;font-size:1.02rem;
+  box-shadow:0 3px 0 rgba(58,45,45,.25);transition:transform .12s,opacity .2s;
+}
+.comp-chip:active:not(:disabled){transform:translateY(2px)}
+.comp-chip.usada{opacity:.3}
+.comp-chip.tachada{opacity:.35;text-decoration:line-through;cursor:default}
+.comp-chip:disabled{cursor:default}
+
+/* ---------- Juego: memoria ---------- */
+.mem-info{text-align:center;font-weight:800;margin-bottom:10px}
+.mem-tablero{display:grid;gap:8px;max-width:330px;margin:0 auto;grid-template-columns:repeat(var(--cols,3),1fr)}
+.mem-carta{position:relative;aspect-ratio:1/1;border:0;padding:0;background:none;perspective:700px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mem-int{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s}
+.mem-carta.volteada .mem-int{transform:rotateY(180deg)}
+.mem-dorso,.mem-frente{
+  position:absolute;inset:0;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.mem-dorso{background:linear-gradient(160deg,#c53b4b,#8f1f35);color:#fff;font-size:1.6rem;box-shadow:inset 0 0 0 2px rgba(244,201,120,.75)}
+.mem-frente{transform:rotateY(180deg);background:#fff;font-size:2.3rem}
+.mem-frente img{width:100%;height:100%;object-fit:cover;display:block}
+.mem-carta.hecha .mem-frente{box-shadow:0 0 0 3px var(--oro)}

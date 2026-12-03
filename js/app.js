@@ -159,7 +159,8 @@
   function limpiar() {
     if (typeof limpiezaJuego === 'function') { try { limpiezaJuego(); } catch (e) {} }
     limpiezaJuego = null;
-    var v = $('#modal-cont').querySelector('video'); if (v) v.pause();
+    var ms = $('#modal-cont').querySelectorAll('video, audio');
+    for (var i = 0; i < ms.length; i++) ms[i].pause();
     $('#modal-cont').innerHTML = '';
   }
   function cerrar() {
@@ -243,6 +244,29 @@
     limpiezaJuego = function () { clearTimeout(skipTimer); if (typeof limp === 'function') limp(); };
   }
 
+  /* ---------------- Audio/video y música de fondo ----------------
+     Cuando suena un audio o un video, la música de fondo se pausa sola
+     y vuelve cuando termina o cuando se cierra la carta. */
+  var musicaPausadaPorMedio = false;
+  function medioActivo() {
+    var ms = document.querySelectorAll('#modal-cont video, #modal-cont audio');
+    for (var i = 0; i < ms.length; i++) { if (!ms[i].paused && !ms[i].ended) return true; }
+    return false;
+  }
+  function alReproducirMedio() {
+    if (S.activa()) { S.musica(false); musicaPausadaPorMedio = true; }
+  }
+  function alPararMedio() {
+    setTimeout(function () {
+      if (musicaPausadaPorMedio && !medioActivo()) { musicaPausadaPorMedio = false; S.musica(true); }
+    }, 50);
+  }
+  function enlazarMedio(m) {
+    m.addEventListener('play', alReproducirMedio);
+    m.addEventListener('pause', alPararMedio);
+    m.addEventListener('ended', alPararMedio);
+  }
+
   /* ---------------- Carta (el contenido del día) ---------------- */
   function carta(d, inf) {
     var cont = $('#modal-cont'), c = el('article', 'carta');
@@ -250,7 +274,12 @@
     c.appendChild(el('div', 'carta-icono', inf.icono || '💌'));
     c.appendChild(el('h2', 'carta-titulo', t(inf.titulo)));
 
-    if (inf.foto) {
+    // En el texto se puede colocar un medio en un lugar exacto con
+    // { media: "foto" }, { media: "video" } o { media: "audio" }.
+    var colocados = {};
+    (inf.texto || []).forEach(function (p) { if (p && typeof p === 'object' && p.media) colocados[p.media] = true; });
+
+    function bloqueFoto() {
       var pol = el('figure', 'polaroid'), im = new Image();
       im.alt = inf.pie || 'Foto nuestra';
       im.addEventListener('error', function () {
@@ -259,20 +288,49 @@
       im.src = 'fotos/' + inf.foto;
       pol.appendChild(im);
       if (inf.pie) pol.appendChild(el('figcaption', '', t(inf.pie)));
-      c.appendChild(pol);
+      return pol;
     }
-    if (inf.video) {
+    function bloqueVideo() {
       var vd = document.createElement('video');
       vd.className = 'carta-video'; vd.controls = true; vd.playsInline = true; vd.preload = 'metadata';
       vd.addEventListener('error', function () { if (!prueba) vd.remove(); }, { once: true });
       vd.src = 'fotos/' + inf.video;
-      c.appendChild(vd);
+      enlazarMedio(vd);
+      return vd;
     }
-    var tx = el('div', 'carta-texto');
-    (inf.texto || []).forEach(function (p, i) {
-      var pe = el('p', 'rev', t(p)); pe.style.animationDelay = (0.15 + i * 0.25) + 's'; tx.appendChild(pe);
+    function bloqueAudio() {
+      var caja = el('div', 'audio-caja');
+      caja.appendChild(el('div', 'audio-etq', t(inf.audioEtq || '🎧 Un audio para ti')));
+      var au = document.createElement('audio');
+      au.controls = true; au.preload = 'metadata';
+      au.addEventListener('error', function () { if (!prueba) caja.remove(); }, { once: true });
+      au.src = 'fotos/' + inf.audio;
+      enlazarMedio(au);
+      caja.appendChild(au);
+      return caja;
+    }
+    function bloque(tipo) {
+      if (tipo === 'foto' && inf.foto) return bloqueFoto();
+      if (tipo === 'video' && inf.video) return bloqueVideo();
+      if (tipo === 'audio' && inf.audio) return bloqueAudio();
+      return null;
+    }
+
+    // Si el texto no los coloca: foto y video arriba, audio debajo del texto.
+    if (!colocados.foto) { var bf = bloque('foto'); if (bf) c.appendChild(bf); }
+    if (!colocados.video) { var bv = bloque('video'); if (bv) c.appendChild(bv); }
+
+    var tx = el('div', 'carta-texto'), nPar = 0;
+    (inf.texto || []).forEach(function (p) {
+      if (p && typeof p === 'object') {
+        var b = bloque(p.media);
+        if (b) tx.appendChild(b);
+        return;
+      }
+      var pe = el('p', 'rev', t(p)); pe.style.animationDelay = (0.15 + nPar * 0.25) + 's'; nPar++; tx.appendChild(pe);
     });
     c.appendChild(tx);
+    if (!colocados.audio) { var ba = bloque('audio'); if (ba) c.appendChild(ba); }
 
     if (inf.lista && inf.lista.length) {
       var ul = el('ul', 'carta-lista');
@@ -333,7 +391,9 @@
     $('.modal-fondo').addEventListener('click', cerrar);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#modal').hidden) cerrar(); });
     $('#btn-musica').addEventListener('click', function () {
-      var on = !S.activa(); st.musica = on; guardar(); S.musica(on);
+      // Si la música estaba pausada solo porque suena un audio, tocar el botón significa silenciarla.
+      var on = musicaPausadaPorMedio ? false : !S.activa();
+      musicaPausadaPorMedio = false; st.musica = on; guardar(); S.musica(on);
       this.textContent = on ? '🔊' : '🔇';
     });
 

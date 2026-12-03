@@ -8,9 +8,14 @@
      personalizar ("nota para ti": el script revisar.js la lista)
 
    En los textos puedes usar {ella} y {yo}.
+   Para poner foto, video o audio en un lugar exacto del texto, agrega en la lista
+   de texto un objeto { media: "foto" }, { media: "video" } o { media: "audio" }.
+   Campos de medios: foto, pie, video, audio, audioEtq (rótulo sobre el reproductor).
 
    Tipos de juego:
      rasca       -> tarjeta de rascar         { oculto }
+     completar   -> completar frase tocando   { pasos: [{ pregunta?, frase con ___, correctas, opciones, bien, mal }] }
+     memoria     -> parejas de memoria        { fotos: ["memoria/m1.jpg", ...] }  o  { parejas: [emojis] }
      memory      -> parejas de memoria        { parejas: [emojis] }
      quiz        -> preguntas                 { preguntas: [{q, opciones, correcta, mal}] }
      code        -> adivinanza / clave        { pregunta, respuestas: [...], pista }
@@ -42,23 +47,58 @@ window.DAYS = {
   icono: "💌",
   titulo: "Razón #1",
   foto: "foto-02.jpg",
-  pie: "Nosotros ❤️",
+  pie: "La niña consentida del novio",
+  video: "video-02.mp4",
+  audio: "audio-02.mp3",
+  audioEtq: "🎧 Un audio para ti",
   texto: [
-    "Hoy empiezo a contarte, de a poquito, por qué te quiero tanto. Voy a numerar las razones, aunque ya te advierto que me van a faltar días en el calendario.",
-    "Razón #1: contigo hasta lo más simple se siente especial. Un café, un paseo, un mensaje de buenos días… todo mejora cuando estás en medio.",
-    "Esta foto es de las que me hacen sonreír sin darme cuenta."
+    "Claro que eres tú, mi cachetona. La niña consentida del novio, mi pechiche, y lo vas a ser siempre, que te quede clarito.",
+    "Bienvenida al día dos, amorcito mío. Hoy quiero empezar a contarte, de a poquito, por qué te amo tanto, y te lo voy a decir en razones porque si te las digo todas de una me quedo sin días en el calendario, jajaja.",
+    "Razón número uno: amor, la razón principal de por qué te amo tanto eres tú, tú, y por cómo se han dado las cosas. Has sido y serás mi casualidad más hermosa y preciosa. Contigo todo ha sido y es diferente, y amo eso. Me detengo porque esta apenas es la razón uno, mi reina.",
+    "Aquí te dejo una foto y un video de nosotros, de esos momentos que me hacen sonreír solo de acordarme. Y más abajo te dejé un audio, para que me escuches con mi propia voz. Póntelo tranquila, amor, y con audífonos si puedes.",
+    { media: "foto" },
+    { media: "video" },
+    { media: "audio" },
+    "Te amo con mi vida, Mary Carmen, y gracias por ser mi niña consentida. Esto apenas empieza, con el favor de Dios todavía nos faltan muchísimos días bonitos."
   ],
-  personalizar: "Cambia la foto 02 y, si quieres, agrega un recuerdo concreto a la razón #1"
+  juego: {
+    tipo: "completar",
+    texto: "Completa la pregunta y respóndela para abrir el día 2",
+    pista: "Piensa en cómo te digo siempre 😏",
+    pasos: [
+      {
+        frase: "¿Quién es la ___ ___ del novio?",
+        correctas: ["niña", "consentida"],
+        opciones: ["niña", "consentida", "bonita", "princesa"],
+        bien: "¡Eso! 😍",
+        mal: "Mmm, esas no son 😏 Intenta otra vez."
+      },
+      {
+        pregunta: "¿Quién es la niña consentida del novio?",
+        frase: "Respuesta: ___",
+        correctas: ["mi cachetona"],
+        opciones: ["mi solecito", "mi princesita", "mi pechiche", "mi cachetona"],
+        tachar: true,
+        bien: "¡Esa eres tú! 😍",
+        mal: "Esa también eres tú 😏 pero no es la que busco."
+      }
+    ]
+  }
 },
 
 3: {
-  icono: "🧠",
-  titulo: "Memoria de enamorados",
+  icono: "💞",
+  titulo: "Razón #2",
   texto: [
-    "¡Qué buena memoria tienes! Menos mal, porque quiero que recuerdes todo lo bonito que ya vivimos y todo lo que todavía nos falta por vivir.",
-    "Razón #2: tu risa. Es mi sonido favorito del mundo y ninguna playlist le gana."
+    "¡Mira qué buena memoria tienes, mi vida! Y eso que todos esos recuerdos son nuestros.",
+    "Segunda razón, mi vida: te amo demasiado por todo lo que haces por mí, por todos los vacíos de los que me has sacado. Para mí eres una ayuda grandísima, y yo no sé qué sería de mí sin ti, no sabes cuánto te amo y te aprecio todo el esfuerzo y todo lo que haces por mí. No soy ni sería nada ni nadie sin ti, yo me muero si no te tengo. Amo cómo te preocupas por mí y cómo me cuidas siempre.",
+    "Te amo, Mary Carmen. Nos vemos mañana, mi solecito."
   ],
-  juego: { tipo: "memory", parejas: ["❤️", "🎅", "⛄", "🎁", "🔔", "⭐", "🦌", "🍪"], texto: "Encuentra las 8 parejas de la Navidad" }
+  juego: {
+    tipo: "memoria",
+    texto: "Encuentra las 6 parejas de fotos para abrir el día 3",
+    fotos: ["memoria/m1.jpg", "memoria/m2.jpg", "memoria/m3.jpg", "memoria/m4.jpg", "memoria/m5.jpg", "memoria/m6.jpg"]
+  }
 },
 
 4: {
