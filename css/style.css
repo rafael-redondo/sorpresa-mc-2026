@@ -239,3 +239,76 @@ button{font-family:inherit}
 .mem-frente{transform:rotateY(180deg);background:#fff;font-size:2.3rem}
 .mem-frente img{width:100%;height:100%;object-fit:cover;display:block}
 .mem-carta.hecha .mem-frente{box-shadow:0 0 0 3px var(--oro)}
+
+/* ---------- Día 4: boleto de viaje ---------- */
+.boleto{
+  --mar:#1c6f8c; --mar2:#0f4a63;
+  position:relative;margin:16px auto 8px;max-width:340px;text-align:left;color:var(--tinta);
+  background:#fffdf6;border-radius:16px;overflow:hidden;
+  box-shadow:0 10px 26px rgba(15,74,99,.28),0 0 0 1.5px rgba(28,111,140,.35);
+}
+.bol-cab{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;color:#fff;font-weight:800;font-size:1.02rem;background:linear-gradient(135deg,var(--mar),var(--mar2))}
+.bol-avion{font-size:1.4rem}
+.bol-cuerpo{padding:14px 18px 16px}
+.bol-dato small{display:block;font-size:.76rem;color:var(--mar);font-weight:700;margin-bottom:1px}
+.bol-dato b,.bol-dato strong{display:block;font-weight:800;line-height:1.2}
+.bol-dest{margin-bottom:12px}
+.bol-dest strong{font-family:'Dancing Script',cursive;font-size:1.75rem;color:var(--mar2);font-weight:700}
+.bol-fila{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bol-fila .bol-dato b{font-size:.93rem}
+.bol-talon{position:relative;padding:16px 18px 14px;border-top:2.5px dashed rgba(28,111,140,.45);text-align:center}
+.bol-talon::before,.bol-talon::after{content:"";position:absolute;top:-13px;width:22px;height:22px;border-radius:50%;background:var(--crema);box-shadow:inset 0 0 0 1.5px rgba(28,111,140,.35)}
+.bol-talon::before{left:-11px}
+.bol-talon::after{right:-11px}
+.bol-talon p{font-size:.9rem;line-height:1.35;margin-top:8px;font-weight:700;color:var(--mar2)}
+.bol-barras{display:block;height:30px;border-radius:2px;
+  background:repeating-linear-gradient(90deg,var(--mar2) 0 2px,transparent 2px 5px,var(--mar2) 5px 6px,transparent 6px 10px,var(--mar2) 10px 13px,transparent 13px 15px)}
+
+/* ---------- Día 7: sobres ---------- */
+.sobres{display:flex;flex-direction:column;gap:12px;margin:14px 0 6px;text-align:left}
+.sobre{border-radius:14px;background:#fff;border:1.5px solid rgba(197,59,75,.35);box-shadow:0 4px 12px rgba(143,31,53,.1);overflow:hidden;transition:box-shadow .25s,border-color .25s}
+.sobre.abierto{border-color:var(--rojo);box-shadow:0 8px 20px rgba(143,31,53,.18)}
+.sobre-btn{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:0;background:linear-gradient(135deg,#fff,#ffeef0);color:var(--tinta);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sobre-ico{flex:none;width:48px;height:48px;display:grid;place-items:center;font-size:1.7rem;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px rgba(197,59,75,.25);transition:transform .3s}
+.sobre.abierto .sobre-ico{transform:rotate(-8deg) scale(1.08)}
+.sobre-tit small{display:block;font-size:.78rem;font-weight:700;color:var(--rojo)}
+.sobre-cuando{display:block;font-family:'Dancing Script',cursive;font-size:1.6rem;font-weight:700;line-height:1.1}
+.sobre-hoja{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
+.sobre.abierto .sobre-hoja{grid-template-rows:1fr}
+.sobre-dentro{overflow:hidden;min-height:0;padding:0 18px;background:repeating-linear-gradient(180deg,transparent 0 28px,rgba(197,59,75,.07) 28px 29px)}
+.sobre.abierto .sobre-dentro{padding:16px 18px 6px}
+.sobre-dentro p{line-height:1.65;margin-bottom:12px;font-size:1.02rem}
+
+/* ---------- Día 5: mensaje secreto ---------- */
+.cif{text-align:center}
+.cif-tabla{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;max-width:340px;margin:0 auto 16px}
+.cif-cel{background:#fff;border:1.5px solid rgba(58,45,45,.22);border-radius:8px;padding:4px 0 3px;line-height:1.1}
+.cif-cel b{display:block;font-size:1rem;color:var(--rojo)}
+.cif-cel i{display:block;font-style:normal;font-size:.8rem;font-weight:700;opacity:.75}
+.cif-codigo{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;margin:0 auto 14px;padding:14px 10px;border-radius:14px;background:var(--noche2);box-shadow:inset 0 2px 10px rgba(0,0,0,.4)}
+.cif-pal{display:flex;gap:5px}
+.cif-pal span{min-width:30px;padding:6px 0;border-radius:7px;background:rgba(244,201,120,.15);border:1.5px solid rgba(244,201,120,.6);color:var(--oro);font-weight:800;font-size:1rem}
+.cif-entrada{width:100%;max-width:340px;padding:12px 16px;font:inherit;font-weight:700;font-size:1.05rem;text-align:center;border-radius:12px;border:2px solid var(--tinta);background:#fff;color:var(--tinta);margin-bottom:6px}
+.cif-entrada:focus-visible{outline:3px solid var(--oro2);outline-offset:2px}
+.cif-entrada.ok{border-color:var(--verde);color:var(--verde)}
+.cif .btn{margin-top:4px}
+
+/* ---------- Día 6: atrapa corazones ---------- */
+.cor-info{display:flex;justify-content:space-between;max-width:340px;margin:0 auto 8px;font-weight:800}
+.cor-campo{position:relative;height:320px;max-width:340px;margin:0 auto;overflow:hidden;border-radius:16px;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(260px 200px at 50% 110%,#3b2f66,transparent 70%),linear-gradient(180deg,var(--noche2),var(--noche));box-shadow:inset 0 0 0 2px rgba(244,201,120,.45)}
+.cor-h{position:absolute;bottom:0;width:52px;height:52px;border:0;padding:0;background:none;font-size:2.4rem;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform;transition:opacity .2s;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.cor-h.pop{opacity:0;pointer-events:none}
+.cor-velo{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;background:rgba(10,26,43,.78)}
+.cor-msg{color:var(--crema);font-weight:800;font-size:1.1rem;line-height:1.35}
+
+/* ---------- Día 8: ordenar letras ---------- */
+.let-fila{display:flex;justify-content:center;gap:6px;margin:6px 0 4px}
+.let-hueco{width:38px;height:48px;display:grid;place-items:center;font-weight:800;font-size:1.5rem;color:var(--rojo);border-bottom:3px dashed var(--rojo);border-radius:8px 8px 0 0;background:rgba(197,59,75,.08)}
+.let-hueco.lleno{border-bottom-style:solid;background:#fff}
+.let-fila.ok .let-hueco{color:var(--verde);border-bottom-color:var(--verde)}
+.let-banco{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.let-ficha{width:50px;height:54px;border:2px solid var(--tinta);border-radius:12px;background:#fff;color:var(--tinta);font:inherit;font-weight:800;font-size:1.4rem;cursor:pointer;box-shadow:0 3px 0 rgba(58,45,45,.25);transition:transform .12s,opacity .2s}
+.let-ficha:active:not(:disabled){transform:translateY(2px)}
+.let-ficha.usada{opacity:.25;cursor:default}
+@media (max-width:360px){.let-hueco{width:32px;height:42px;font-size:1.3rem}.cif-tabla{gap:3px}.bol-fila{grid-template-columns:1fr 1fr}}

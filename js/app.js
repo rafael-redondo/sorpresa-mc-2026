@@ -345,6 +345,59 @@
       v.appendChild(el('div', 'vale-firma', 'Firmado: ' + C.yo));
       c.appendChild(v);
     }
+    if (inf.boleto) {
+      var bo = inf.boleto, bol = el('div', 'boleto');
+      var cabB = el('div', 'bol-cab');
+      cabB.appendChild(el('span', '', 'Boleto de viaje'));
+      cabB.appendChild(el('span', 'bol-avion', '✈️'));
+      bol.appendChild(cabB);
+      var cuerpoB = el('div', 'bol-cuerpo');
+      var dest = el('div', 'bol-dato bol-dest');
+      dest.appendChild(el('small', '', 'Destino'));
+      dest.appendChild(el('strong', '', t(bo.destino)));
+      cuerpoB.appendChild(dest);
+      var filaB = el('div', 'bol-fila');
+      [['Pasajera', bo.pasajera], ['Acompañante', bo.acompanante], ['Fecha', bo.fecha]].forEach(function (par) {
+        var dt = el('div', 'bol-dato');
+        dt.appendChild(el('small', '', par[0]));
+        dt.appendChild(el('b', '', t(par[1])));
+        filaB.appendChild(dt);
+      });
+      cuerpoB.appendChild(filaB);
+      bol.appendChild(cuerpoB);
+      var talon = el('div', 'bol-talon');
+      talon.appendChild(el('span', 'bol-barras'));
+      talon.appendChild(el('p', '', t(bo.nota)));
+      bol.appendChild(talon);
+      c.appendChild(bol);
+    }
+    if (inf.sobres && inf.sobres.length) {
+      var sobres = el('div', 'sobres');
+      inf.sobres.forEach(function (sb) {
+        var tarj = el('div', 'sobre');
+        var btn = el('button', 'sobre-btn');
+        btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
+        var ico = el('span', 'sobre-ico', '✉️');
+        var tit = el('span', 'sobre-tit');
+        tit.appendChild(el('small', '', 'Ábrela cuando…'));
+        tit.appendChild(el('span', 'sobre-cuando', t(sb.cuando)));
+        btn.appendChild(ico); btn.appendChild(tit);
+        var hoja = el('div', 'sobre-hoja');
+        var dentro = el('div', 'sobre-dentro');
+        (sb.texto || []).forEach(function (p) { dentro.appendChild(el('p', '', t(p))); });
+        hoja.appendChild(dentro);
+        btn.addEventListener('click', function () {
+          var abre = !tarj.classList.contains('abierto');
+          tarj.classList.toggle('abierto', abre);
+          btn.setAttribute('aria-expanded', abre ? 'true' : 'false');
+          ico.textContent = abre ? (sb.icono || '💌') : (tarj.classList.contains('leido') ? '💌' : '✉️');
+          if (abre) { tarj.classList.add('leido'); S.abrir(); } else { ico.textContent = '💌'; S.clic(); }
+        });
+        tarj.appendChild(btn); tarj.appendChild(hoja);
+        sobres.appendChild(tarj);
+      });
+      c.appendChild(sobres);
+    }
     if (inf.cancion && inf.cancion.url) {
       var a = el('a', 'btn cancion', '🎵 ' + t(inf.cancion.titulo));
       a.href = inf.cancion.url; a.target = '_blank'; a.rel = 'noopener';

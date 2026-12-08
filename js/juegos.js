@@ -1,5 +1,5 @@
 /* ==========================================================
-   MINIJUEGOS: tarjeta de rascar (Día 1)
+   MINIJUEGOS: rascar, completar, memoria, corazones, letras, cifrado
    ========================================================== */
 window.JUEGOS = {
   rasca: {
@@ -264,5 +264,194 @@ window.JUEGOS = {
 
       return function () { timers.forEach(clearTimeout); };
     }
+  },
+
+  /* ---------- Atrapa corazones (Día 6) ----------
+     o.meta = corazones a tocar, o.tiempo = segundos                      */
+  corazones: {
+    instrucciones: "Toca los corazones antes de que se acabe el tiempo",
+    iniciar: function (caja, o, ctx) {
+      var meta = o.meta || 12, tiempo = o.tiempo || 25;
+      var raf = null, vivo = false, atrapados = 0, restante = tiempo, ultimo = 0, siguiente = 0, lista = [];
+
+      var info = document.createElement('div'); info.className = 'cor-info';
+      var cuenta = document.createElement('span'), reloj = document.createElement('span');
+      info.appendChild(cuenta); info.appendChild(reloj);
+      var campo = document.createElement('div'); campo.className = 'cor-campo';
+      var velo = document.createElement('div'); velo.className = 'cor-velo';
+      var msg = document.createElement('p'); msg.className = 'cor-msg';
+      var boton = document.createElement('button'); boton.type = 'button'; boton.className = 'btn';
+      velo.appendChild(msg); velo.appendChild(boton); campo.appendChild(velo);
+      caja.appendChild(info); caja.appendChild(campo);
+
+      function pintar() {
+        cuenta.textContent = '❤️ ' + atrapados + ' de ' + meta;
+        reloj.textContent = '⏱ ' + Math.ceil(Math.max(0, restante)) + ' s';
+      }
+      function vaciar() { lista.forEach(function (h) { h.el.remove(); }); lista = []; }
+      function parar() { vivo = false; if (raf) cancelAnimationFrame(raf); raf = null; }
+
+      function nuevo() {
+        var e = document.createElement('button');
+        e.type = 'button'; e.className = 'cor-h'; e.textContent = ['❤️', '💖', '💗', '💕'][Math.floor(Math.random() * 4)];
+        e.setAttribute('aria-label', 'Corazón');
+        var h = { el: e, x: 6 + Math.random() * (campo.clientWidth - 58), y: -48, v: 85 + Math.random() * 60, vivo: true };
+        e.style.left = h.x + 'px';
+        e.addEventListener('pointerdown', function (ev) {
+          ev.preventDefault();
+          if (!vivo || !h.vivo) return;
+          h.vivo = false; e.classList.add('pop'); atrapados++; pintar();
+          if (window.Sonido) window.Sonido.tono(520 + atrapados * 45, 0.18);
+          setTimeout(function () { e.remove(); }, 220);
+          if (atrapados >= meta) ganar();
+        });
+        campo.appendChild(e); lista.push(h);
+      }
+
+      function paso(ts) {
+        if (!vivo) return;
+        var dt = Math.min(ts - (ultimo || ts), 80); ultimo = ts;
+        restante -= dt / 1000;
+        siguiente -= dt;
+        if (siguiente <= 0) { nuevo(); siguiente = 520 + Math.random() * 280; }
+        var alto = campo.clientHeight;
+        lista = lista.filter(function (h) {
+          h.y += h.v * dt / 1000;
+          if (h.y > alto + 10) { h.el.remove(); return false; }
+          if (h.vivo) h.el.style.transform = 'translateY(' + (-h.y) + 'px)';
+          return h.vivo || true;
+        });
+        pintar();
+        if (restante <= 0) return perder();
+        raf = requestAnimationFrame(paso);
+      }
+
+      function empezar() {
+        vaciar(); atrapados = 0; restante = tiempo; ultimo = 0; siguiente = 0;
+        velo.hidden = true; vivo = true; pintar();
+        raf = requestAnimationFrame(paso);
+      }
+      function perder() {
+        parar(); vaciar();
+        ctx.fail();
+        msg.textContent = 'Casi, mi vida: ' + atrapados + ' de ' + meta + '. ¡Otra vez!';
+        boton.textContent = 'Intentar otra vez';
+        velo.hidden = false;
+      }
+      function ganar() {
+        parar();
+        setTimeout(vaciar, 250);
+        msg.textContent = '¡Los atrapaste todos! 💖'; boton.hidden = true; velo.hidden = false;
+        ctx.win();
+      }
+
+      msg.textContent = 'Suben corazones. Tócalos antes de que escapen.';
+      boton.textContent = '¡Empezar!';
+      boton.addEventListener('click', empezar);
+      pintar();
+      return function () { parar(); };
+    }
+  },
+
+  /* ---------- Ordenar letras (Día 8) ----------
+     o.palabra = "ABRAZOS"                                                 */
+  letras: {
+    instrucciones: "Toca las letras en orden para formar la palabra",
+    iniciar: function (caja, o, ctx) {
+      var palabra = String(o.palabra || '').toUpperCase(), L = palabra.split(''), pos = 0, timers = [];
+      var mezcla = L.slice();
+      for (var k = 0; k < 20; k++) {
+        for (var i = mezcla.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1)), x = mezcla[i]; mezcla[i] = mezcla[j]; mezcla[j] = x;
+        }
+        if (mezcla.join('') !== palabra) break;
+      }
+      var fila = document.createElement('div'); fila.className = 'let-fila';
+      var huecos = L.map(function () { var h = document.createElement('span'); h.className = 'let-hueco'; fila.appendChild(h); return h; });
+      var banco = document.createElement('div'); banco.className = 'let-banco';
+      var msg = document.createElement('p'); msg.className = 'comp-msg'; msg.setAttribute('aria-live', 'polite');
+      caja.appendChild(fila); caja.appendChild(msg); caja.appendChild(banco);
+
+      mezcla.forEach(function (ch) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'let-ficha'; b.textContent = ch;
+        b.addEventListener('click', function () {
+          if (b.disabled || pos >= L.length) return;
+          if (ch === L[pos]) {
+            huecos[pos].textContent = ch; huecos[pos].classList.add('lleno');
+            b.disabled = true; b.classList.add('usada'); pos++;
+            if (window.Sonido) window.Sonido.tono(440 + pos * 70, 0.22);
+            msg.className = 'comp-msg'; msg.textContent = '';
+            if (pos === L.length) {
+              fila.classList.add('ok'); msg.className = 'comp-msg bien'; msg.textContent = '¡' + palabra + '! 🤗';
+              timers.push(setTimeout(function () { ctx.win(); }, 1000));
+            }
+          } else {
+            b.classList.remove('sacude'); void b.offsetWidth; b.classList.add('sacude');
+            msg.className = 'comp-msg mal'; msg.textContent = 'Esa no va ahí todavía 😏';
+            ctx.fail();
+          }
+        });
+        banco.appendChild(b);
+      });
+      return function () { timers.forEach(clearTimeout); };
+    }
+  },
+
+  /* ---------- Mensaje secreto con números (Día 5) ----------
+     o.frase = "vivo y muero por ti"  (A=1, B=2 … Z=26, sin ñ)             */
+  cifrado: {
+    instrucciones: "Descifra el mensaje secreto",
+    iniciar: function (caja, o, ctx) {
+      var abc = 'abcdefghijklmnopqrstuvwxyz', timers = [];
+      function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); }
+      var objetivo = norm(o.frase);
+
+      var tabla = document.createElement('div'); tabla.className = 'cif-tabla';
+      abc.split('').forEach(function (ch, i) {
+        var c = document.createElement('div'); c.className = 'cif-cel';
+        var a = document.createElement('b'); a.textContent = ch.toUpperCase();
+        var n = document.createElement('i'); n.textContent = i + 1;
+        c.appendChild(a); c.appendChild(n); tabla.appendChild(c);
+      });
+
+      var codigo = document.createElement('div'); codigo.className = 'cif-codigo';
+      String(o.frase).split(' ').forEach(function (pal) {
+        var w = document.createElement('div'); w.className = 'cif-pal';
+        pal.split('').forEach(function (ch) {
+          var idx = abc.indexOf(norm(ch));
+          if (idx < 0) return;
+          var s = document.createElement('span'); s.textContent = idx + 1; w.appendChild(s);
+        });
+        codigo.appendChild(w);
+      });
+
+      var entrada = document.createElement('input');
+      entrada.type = 'text'; entrada.className = 'cif-entrada'; entrada.placeholder = 'Escribe aquí el mensaje';
+      entrada.autocomplete = 'off'; entrada.autocapitalize = 'none'; entrada.spellcheck = false;
+      entrada.setAttribute('aria-label', 'Mensaje descifrado');
+      var msg = document.createElement('p'); msg.className = 'comp-msg'; msg.setAttribute('aria-live', 'polite');
+      var boton = document.createElement('button'); boton.type = 'button'; boton.className = 'btn'; boton.textContent = 'Comprobar';
+
+      function revisar() {
+        if (!norm(entrada.value)) { msg.className = 'comp-msg mal'; msg.textContent = 'Escribe primero lo que descifraste 😉'; return; }
+        if (norm(entrada.value) === objetivo) {
+          entrada.disabled = true; boton.disabled = true; entrada.classList.add('ok');
+          entrada.value = o.frase; msg.className = 'comp-msg bien'; msg.textContent = '¡Lo descifraste! 😍';
+          timers.push(setTimeout(function () { ctx.win(); }, 800));
+        } else {
+          entrada.classList.remove('sacude'); void entrada.offsetWidth; entrada.classList.add('sacude');
+          msg.className = 'comp-msg mal'; msg.textContent = 'Mmm, esa no es 😏 Revisa la tabla e inténtalo otra vez.';
+          ctx.fail();
+        }
+      }
+      boton.addEventListener('click', revisar);
+      entrada.addEventListener('keydown', function (e) { if (e.key === 'Enter') revisar(); });
+
+      var cont = document.createElement('div'); cont.className = 'cif';
+      cont.appendChild(tabla); cont.appendChild(codigo); cont.appendChild(entrada); cont.appendChild(msg); cont.appendChild(boton);
+      caja.appendChild(cont);
+      return function () { timers.forEach(clearTimeout); };
+    }
   }
+
 };

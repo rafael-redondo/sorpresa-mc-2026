@@ -23,6 +23,9 @@
      slide       -> rompecabezas deslizante   { n: 3, foto }
      corazones   -> atrapar corazones         { meta, tiempo }
      simon       -> repetir la secuencia      { largo }
+     cifrado     -> mensaje con números       { frase }
+   Extras de carta: boleto {destino, pasajera, acompanante, fecha, nota}
+                    sobres [{cuando, icono, texto: [párrafos]}]
    ========================================================== */
 window.DAYS = {
 
@@ -102,14 +105,17 @@ window.DAYS = {
 },
 
 4: {
-  icono: "☕",
-  titulo: "Hoy no hay reto, hay premio",
+  icono: "🏖️",
+  titulo: "Una ida a la playa",
   texto: [
-    "Hoy no hay juego ni acertijo. Hoy hay un detalle sencillo, de esos que me encanta darte."
+    "Amor, te debo una ida a la playa, y yo no me olvido de mis deudas contigo. Disfruto demasiado estar contigo, y sé que la pasaríamos muy bien en un lugar así: tú, yo y el mar, sin afán. Así que guarda este boleto, mi solecito, que te lo voy a cumplir."
   ],
-  vale: {
-    titulo: "Vale por un café o chocolate caliente",
-    detalle: "Preparado por mí, con todo el cariño del mundo. Canjéalo cuando quieras: solo di «{yo}, cobro mi café»."
+  boleto: {
+    destino: "Playa de Santa Verónica 🏖️",
+    pasajera: "Mary Carmen",
+    acompanante: "{yo}",
+    fecha: "Por definir",
+    nota: "Boleto para reclamar esta salida. Ya es tuyo."
   }
 },
 
@@ -117,39 +123,76 @@ window.DAYS = {
   icono: "🌟",
   titulo: "Razón #3",
   texto: [
-    "Razón #3: la forma en que enfrentas las cosas. Admiro tu fuerza, tu perseverancia y esa manera tuya de levantarte aunque el día haya sido pesado.",
-    "Me inspiras más de lo que crees, y quiero que lo sepas hoy."
-  ]
+    "Lo descifraste, mi vida. Y sí: te lo digo siempre, siempre, y es literal. Vivo y muero por ti.",
+    "Amor de mi vida, esta es la tercera razón de por qué te amo tanto: te amo tanto por lo que eres, esa excelente mujer con ese corazón tan bueno y bondadoso que eres. Eres un sol, por eso eres mi solecito."
+  ],
+  juego: {
+    tipo: "cifrado",
+    frase: "vivo y muero por ti",
+    texto: "Cada número es una letra. Usa la tabla y descubre el mensaje secreto.",
+    pista: "Es lo que siempre te digo, y empieza con la letra V."
+  }
 },
 
 6: {
   icono: "❤️",
-  titulo: "Atrapa corazones",
+  titulo: "Razón #4",
   texto: [
-    "Mira nada más qué buenos reflejos. Y eso que los corazones que tengo guardados para ti no se acaban nunca.",
-    "Razón #4: cómo me escuchas. Contigo puedo hablar de todo, hasta de las tonterías más grandes, y siempre me haces sentir que importa."
+    "¡Qué buenos reflejos, mi vida!",
+    "Amorcito, bienvenida a la razón #4 de por qué te amo tanto. Esta razón es por lo mucho que disfruto hablar contigo y lo mucho que conectamos. Amo pasar horas solamente hablando de cosas contigo; contigo cualquier tema se va extenso. No sabes cuánto disfruto compartir contigo, mi princesita."
   ],
   juego: { tipo: "corazones", meta: 12, tiempo: 25, texto: "Toca 12 corazones antes de que se acabe el tiempo", pista: "¡Tócalos rápido, que suben volando!" }
 },
 
 7: {
-  icono: "📸",
-  titulo: "Un momento nuestro",
-  foto: "foto-07.jpg",
-  pie: "Uno de mis recuerdos favoritos",
+  icono: "💌",
+  titulo: "Ábrela cuando…",
   texto: [
-    "Si pudiera volver a cualquier momento contigo, no sabría cuál elegir, porque todos me gustan. Pero este lo guardo con un cariño muy especial.",
-    "Gracias por cada momento así, simple y bonito."
+    "Hoy no hay reto. Te dejé cuatro sobres cerrados para que los abras justo cuando los necesites. Ábrelos en el orden que quieras, y vuelve a abrirlos las veces que quieras."
   ],
-  personalizar: "Escribe por qué esta foto es especial para ustedes (fecha, lugar, qué pasó)"
+  sobres: [
+    {
+      cuando: "me extrañes",
+      icono: "🫶",
+      texto: [
+        "Amorcito, cuando me extrañes acuérdate de que tu noviecito siempre te va a estar esperando para que llegues corriendo a sus brazos cuando te haga falta, y de que el sentimiento aquí siempre será igual, mi princesita hermosa, mi niña consentida, pechiche del novio."
+      ]
+    },
+    {
+      cuando: "tengas un mal día",
+      icono: "🌧️",
+      texto: [
+        "¡Cachetesss! Cuando tengas un mal día lee esto, para que sepas y recuerdes con este mensaje la excelente mujer que eres.",
+        "Te amo, mi mujerón. Tienes un corazón que no se ve dos veces en el mundo. Con tu apoyo todo se puede, y eres más fuerte de lo que crees."
+      ]
+    },
+    {
+      cuando: "no puedas dormir",
+      icono: "🌙",
+      texto: [
+        "Amor de mi vidota, cuando no puedas dormir puedes leer esto. ¿Cómo estás? ¿Cómo te va, mi solecito? ¿Te hace falta un abracito de mi rey hermoso para dormir?",
+        "Cómo te amo, mami. Quisiera brindarte mi calor, mis abrazos y mi compañía para que pases una noche tranquila y en paz, mi princesita hermosa."
+      ]
+    },
+    {
+      cuando: "estés enojada conmigo",
+      icono: "🕊️",
+      texto: [
+        "Hola, amorcito, este es para cuando estés enojada conmigo. Amorcito, recuerda que yo también soy persona y cometo errores; recuerda que yo tampoco soy perfecto, pero tienes un hombre que siempre intenta ser mejor por ti.",
+        "No te guardes nada y siempre dime todo. Este hombre por ti lo da todo y hace todo. No dudes del amor tan grande que te tengo, porque sin ti no soy nada. Ponte en mi lugar en cada situación también, mami.",
+        "Te amo."
+      ]
+    }
+  ]
 },
 
 8: {
   icono: "🤗",
-  titulo: "Ordena las letras",
+  titulo: "Razón #5",
   texto: [
-    "Eso es justo lo que quiero darte hoy: abrazos largos, de esos que arreglan el día.",
-    "Razón #5: tus abrazos. En ellos me siento en el lugar correcto."
+    "¡Abrazos! Sabía que lo ibas a armar, mi solecito.",
+    "Soy feliz siempre que voy a tu casa a verte, abrazarte, besarte, pechicharte… simplemente soy feliz estando con mi mujer, y no sabes cómo me mata eso.",
+    "Amorcito, la razón #5 de por qué te amo tanto es el lugar que tienes en mí. Todo eso que haces por mí, que sé que nunca habías hecho por alguien: gracias por hacerlo, gracias por atreverte y gracias por confiar, mi consentida. Siempre te pagaré eso."
   ],
   juego: { tipo: "letras", palabra: "ABRAZOS", texto: "Ordena las letras para descubrir qué te quiero dar hoy", pista: "Es lo que más quiero darte (y que me des) ahorita." }
 },
