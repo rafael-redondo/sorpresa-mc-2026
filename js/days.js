@@ -24,6 +24,7 @@
      corazones   -> atrapar corazones         { meta, tiempo }
      simon       -> repetir la secuencia      { largo }
      cifrado     -> mensaje con números       { frase }
+     sopa        -> sopa de letras            { filas, columnas, palabras: [{p, n}] }
    Extras de carta: boleto {destino, pasajera, acompanante, fecha, nota}
                     sobres [{cuando, icono, texto: [párrafos]}]
    ========================================================== */
@@ -198,15 +199,31 @@ window.DAYS = {
 },
 
 9: {
-  icono: "🙏",
-  titulo: "Gracias",
-  foto: "foto-09.jpg",
-  pie: "Gracias por estar",
+  icono: "💌",
+  titulo: "Una mini carta",
   texto: [
-    "Hoy no quiero pedirte nada, solo darte las gracias.",
-    "Gracias por tu paciencia en mis días de estrés, por tus mensajes en el momento justo y por quedarte incluso cuando no soy la mejor versión de mí.",
-    "Contigo aprendí que querer también es cuidar. Y tú me cuidas muy bonito."
-  ]
+    "Buenos días, amor de mi vida. Esta mini carta es para expresarte un poquito de lo que me haces sentir, mi princesita: ese amor tan inmenso que está en mí gracias a ti. Tú, que me has enseñado a amar con esa intensidad con que tú me amas a mí. Eres y serás inolvidable para mí por eso y por muchísimas cosas más.",
+    "Disfruto de tu compañía como sé que tú lo haces de la mía. Eres mi mejor amistad y mi persona de más confianza, eres mi vida y eres mi apoyo. Mami, no sabes lo feliz que soy de tenerte a mi lado, y espero que siga siendo así.",
+    "Terminando 2026 y pronto empezaremos 2027 juntos. Estoy esperando con ansias ese primero de enero en el que se cumple un año de conocernos. Cómo me llena de nostalgia que el tiempo haya pasado tan rápido: antes ni me respondías, y ahora eres mi princesita consentida.",
+    "Mami, te amo demasiado, en serio. Quiero que seas mi mujer en un futuro; tú y yo vamos a casarnos. No quiero que te vayas de mi vida."
+  ],
+  juego: {
+    tipo: "sopa",
+    texto: "Escondí tus apodos en las letras. Arrastra el dedo sobre cada uno, o toca la primera letra y luego la última.",
+    filas: 12,
+    columnas: 10,
+    palabras: [
+      { p: "PECHICHE", n: "La niña consentida del novio. O sea, tú. 😏" },
+      { p: "CACHETONA", n: "Por esos cachetes que me encantan. 🥰" },
+      { p: "SOLECITO", n: "Porque eres un sol y me alumbras el día. ☀️" },
+      { p: "PRINCESITA", n: "Mi princesita hermosa, como siempre te digo. 👑" },
+      { p: "CONSENTIDA", n: "Y la voy a consentir toda la vida. 💕" },
+      { p: "MUJERON", n: "Toda una mujer, y más fuerte de lo que crees. 💪" },
+      { p: "DORMILONA", n: "La que duerme y no hay quien la despierte, jajaja. 😴" },
+      { p: "JUANCHA", n: "Así te dice tu cuñado, y a mí me da mucha risa. 😂" },
+      { p: "MARYMARY", n: "Así te digo yo. ❤️" }
+    ]
+  }
 },
 
 10: {

@@ -1,5 +1,5 @@
 /* ==========================================================
-   MINIJUEGOS: rascar, completar, memoria, corazones, letras, cifrado
+   MINIJUEGOS: rascar, completar, memoria, corazones, letras, cifrado, sopa
    ========================================================== */
 window.JUEGOS = {
   rasca: {
@@ -450,6 +450,181 @@ window.JUEGOS = {
       var cont = document.createElement('div'); cont.className = 'cif';
       cont.appendChild(tabla); cont.appendChild(codigo); cont.appendChild(entrada); cont.appendChild(msg); cont.appendChild(boton);
       caja.appendChild(cont);
+      return function () { timers.forEach(clearTimeout); };
+    }
+  }
+,
+
+  /* ---------- Sopa de letras (Día 9) ----------
+     o.palabras = [{ p: "PALABRA", n: "nota que sale al encontrarla" }]
+     Se arrastra el dedo, o se toca la primera y la última letra.           */
+  sopa: {
+    instrucciones: "Encuentra los apodos escondidos",
+    iniciar: function (caja, o, ctx) {
+      var FIL = o.filas || 12, COL = o.columnas || 10, timers = [];
+      var palabras = (o.palabras || []).map(function (w, i) {
+        return { p: String(w.p).toUpperCase(), n: w.n || '', hecha: false, celdas: [], color: 'hsl(' + Math.round(i * 360 / (o.palabras.length || 1) + 8) + ' 68% 46%)' };
+      });
+      var total = palabras.length, halladas = 0;
+      var DIRS = [[0, 1], [1, 0], [1, 1]], RELLENO = 'AAAEEEIIOOUULLNNRRSSTCDMPBGHVYZ';
+
+      function generar() {
+        for (var intento = 0; intento < 80; intento++) {
+          var g = [], r, c, i;
+          for (r = 0; r < FIL; r++) { g.push([]); for (c = 0; c < COL; c++) g[r].push(''); }
+          var orden = palabras.slice().sort(function (a, b) { return b.p.length - a.p.length; }), ok = true;
+          for (var k = 0; k < orden.length && ok; k++) {
+            var w = orden[k], puesta = false;
+            for (var t = 0; t < 300 && !puesta; t++) {
+              var d = DIRS[Math.floor(Math.random() * 3)];
+              var r0 = Math.floor(Math.random() * FIL), c0 = Math.floor(Math.random() * COL);
+              if (r0 + d[0] * (w.p.length - 1) >= FIL || c0 + d[1] * (w.p.length - 1) >= COL) continue;
+              var cabe = true;
+              for (i = 0; i < w.p.length; i++) { var x = g[r0 + d[0] * i][c0 + d[1] * i]; if (x !== '' && x !== w.p[i]) { cabe = false; break; } }
+              if (!cabe) continue;
+              w.celdas = [];
+              for (i = 0; i < w.p.length; i++) { g[r0 + d[0] * i][c0 + d[1] * i] = w.p[i]; w.celdas.push([r0 + d[0] * i, c0 + d[1] * i]); }
+              puesta = true;
+            }
+            if (!puesta) ok = false;
+          }
+          if (!ok) continue;
+          for (r = 0; r < FIL; r++) for (c = 0; c < COL; c++) if (g[r][c] === '') g[r][c] = RELLENO[Math.floor(Math.random() * RELLENO.length)];
+          return g;
+        }
+        return null;
+      }
+      var grid = generar();
+      if (!grid) { timers.push(setTimeout(function () { ctx.win(); }, 50)); return function () { timers.forEach(clearTimeout); }; }
+
+      function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+      var raiz = el('div', 'sopa');
+      var cab = el('div', 'sopa-cab');
+      var anillo = el('div', 'sopa-anillo');
+      anillo.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="fondo" cx="22" cy="22" r="18"/><circle class="prog" cx="22" cy="22" r="18"/></svg>';
+      var cuenta = el('span', 'sopa-cuenta', '0'); anillo.appendChild(cuenta);
+      var rotulo = el('div', 'sopa-rotulo');
+      var rotTit = el('b', '', 'Apodos encontrados'), rotNum = el('span', '', '0 de ' + total);
+      rotulo.appendChild(rotTit); rotulo.appendChild(rotNum);
+      var btnPista = el('button', 'sopa-pista', '💡 Pista'); btnPista.type = 'button';
+      cab.appendChild(anillo); cab.appendChild(rotulo); cab.appendChild(btnPista);
+      var nota = el('div', 'sopa-nota', 'Arrastra el dedo sobre las letras, o toca la primera y la última 👆');
+      nota.setAttribute('aria-live', 'polite');
+      var tablero = el('div', 'sopa-grid'); tablero.style.setProperty('--cols', COL);
+      var lista = el('div', 'sopa-lista');
+      raiz.appendChild(cab); raiz.appendChild(nota); raiz.appendChild(tablero); raiz.appendChild(lista);
+      caja.appendChild(raiz);
+
+      var cel = [];
+      for (var r = 0; r < FIL; r++) {
+        cel.push([]);
+        for (var c = 0; c < COL; c++) {
+          var e = el('div', 'sopa-c', grid[r][c]); e.dataset.r = r; e.dataset.c = c;
+          tablero.appendChild(e); cel[r].push(e);
+        }
+      }
+      var chips = palabras.map(function (w) { var ch = el('span', 'sopa-chip', w.p); lista.appendChild(ch); return ch; });
+
+      function ponerNota(w) {
+        nota.textContent = '';
+        nota.appendChild(el('b', '', w.p + ': ')); nota.appendChild(document.createTextNode(w.n));
+        nota.classList.remove('nueva'); void nota.offsetWidth; nota.classList.add('nueva');
+      }
+      function progreso() {
+        anillo.querySelector('.prog').style.strokeDashoffset = 113.1 * (1 - halladas / total);
+        cuenta.textContent = halladas; rotNum.textContent = halladas + ' de ' + total;
+      }
+
+      /* ----- selección ----- */
+      var inicio = null, ancla = null, sel = [], arrastrando = false, movido = false;
+      function celdaEn(x, y) { var e = document.elementFromPoint(x, y); return e && e.classList && e.classList.contains('sopa-c') ? e : null; }
+      function pos(e) { return [+e.dataset.r, +e.dataset.c]; }
+      function linea(a, b) {
+        var dr = b[0] - a[0], dc = b[1] - a[1];
+        if (!dr && !dc) return [a];
+        var paso = Math.round(Math.atan2(dr, dc) / (Math.PI / 4)), ang = paso * Math.PI / 4;
+        var sr = Math.round(Math.sin(ang)), sc = Math.round(Math.cos(ang)), len = Math.max(Math.abs(dr), Math.abs(dc)), out = [];
+        for (var i = 0; i <= len; i++) {
+          var rr = a[0] + sr * i, cc = a[1] + sc * i;
+          if (rr < 0 || rr >= FIL || cc < 0 || cc >= COL) break;
+          out.push([rr, cc]);
+        }
+        return out;
+      }
+      function pintarSel(cells) {
+        sel.forEach(function (p) { cel[p[0]][p[1]].classList.remove('sel'); });
+        sel = cells || [];
+        sel.forEach(function (p) { cel[p[0]][p[1]].classList.add('sel'); });
+      }
+      function evaluar(cells) {
+        var letras = cells.map(function (p) { return grid[p[0]][p[1]]; }).join(''), rev = letras.split('').reverse().join('');
+        var w = null;
+        for (var i = 0; i < palabras.length; i++) if (!palabras[i].hecha && (palabras[i].p === letras || palabras[i].p === rev)) { w = palabras[i]; break; }
+        if (w) return acierto(w, cells);
+        var marcadas = cells.slice();
+        marcadas.forEach(function (p) { cel[p[0]][p[1]].classList.add('mal'); });
+        timers.push(setTimeout(function () { marcadas.forEach(function (p) { cel[p[0]][p[1]].classList.remove('mal'); }); }, 420));
+        pintarSel([]);
+        ctx.fail();
+      }
+      function acierto(w, cells) {
+        w.hecha = true; halladas++;
+        pintarSel([]);
+        cells.forEach(function (p, i) {
+          var ce = cel[p[0]][p[1]];
+          ce.style.setProperty('--col', w.color); ce.style.animationDelay = (i * 45) + 'ms';
+          ce.classList.add('hallada');
+        });
+        var ch = chips[palabras.indexOf(w)]; ch.style.setProperty('--col', w.color); ch.classList.add('hecha');
+        ponerNota(w); progreso();
+        if (window.Sonido) window.Sonido.tono(392 + halladas * 58, 0.3);
+        try { if (navigator.vibrate) navigator.vibrate(18); } catch (x) {}
+        if (halladas === total) {
+          rotTit.textContent = '¡Las encontraste todas!';
+          nota.textContent = '¡Todos mis apodos para ti, mi vida! 💖';
+          timers.push(setTimeout(function () { ctx.win(); }, 1100));
+        }
+      }
+
+      tablero.addEventListener('pointerdown', function (e) {
+        var ce = celdaEn(e.clientX, e.clientY); if (!ce) return;
+        e.preventDefault();
+        try { tablero.setPointerCapture(e.pointerId); } catch (x) {}
+        arrastrando = true; movido = false; inicio = pos(ce);
+        pintarSel([inicio]);
+        if (window.Sonido) window.Sonido.clic();
+      });
+      tablero.addEventListener('pointermove', function (e) {
+        if (!arrastrando) return;
+        var ce = celdaEn(e.clientX, e.clientY); if (!ce) return;
+        var p = pos(ce);
+        if (p[0] === inicio[0] && p[1] === inicio[1] && !movido) return;
+        movido = true; ancla = null;
+        pintarSel(linea(inicio, p));
+      });
+      function soltar(e) {
+        if (!arrastrando) return;
+        arrastrando = false;
+        var cells = sel.slice();
+        if (movido) { evaluar(cells); return; }
+        // toque simple: primera letra, luego la última
+        if (!ancla) { ancla = inicio; pintarSel([inicio]); return; }
+        if (ancla[0] === inicio[0] && ancla[1] === inicio[1]) { ancla = null; pintarSel([]); return; }
+        var l = linea(ancla, inicio); ancla = null; evaluar(l);
+      }
+      tablero.addEventListener('pointerup', soltar);
+      tablero.addEventListener('pointercancel', function () { arrastrando = false; ancla = null; pintarSel([]); });
+
+      btnPista.addEventListener('click', function () {
+        var w = palabras.filter(function (x) { return !x.hecha; })[0]; if (!w) return;
+        var ce = cel[w.celdas[0][0]][w.celdas[0][1]];
+        ce.classList.remove('pista'); void ce.offsetWidth; ce.classList.add('pista');
+        timers.push(setTimeout(function () { ce.classList.remove('pista'); }, 2600));
+        nota.textContent = 'Mira la letra que está brillando ✨ ahí empieza un apodo.';
+        if (window.Sonido) window.Sonido.clic();
+      });
+
+      progreso();
       return function () { timers.forEach(clearTimeout); };
     }
   }
